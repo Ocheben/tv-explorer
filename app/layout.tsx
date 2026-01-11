@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import "./globals.scss";
+import { A11ySkipLink } from "@/components/ui/A11ySkipLink";
+import { Container } from "@/components/ui/Container";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,9 +27,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen`}
       >
-        {children}
+        <A11ySkipLink />
+        <main id="main-content" className="min-h-screen py-8">
+          <Container className="min-h-[60vh]">{children}</Container>
+        </main>
       </body>
     </html>
   );
