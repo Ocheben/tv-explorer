@@ -1,14 +1,26 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { z } from "zod";
 import { searchShows } from "@/lib/tvmaze/queries";
+import type { ShowListItem } from "@/lib/tvmaze/types";
+
+const querySchema = z.object({
+  q: z
+    .string()
+    .trim()
+    .min(2, { message: "Query must be at least 2 characters long" }),
+});
 
 export async function GET(request: NextRequest) {
-  const query = (request.nextUrl.searchParams.get("query") ?? "").trim();
+  const parseResult = querySchema.safeParse({
+    q: request.nextUrl.searchParams.get("q") ?? "",
+  });
 
-  if (query.length < 2) {
-    return NextResponse.json({ shows: [] });
+  if (!parseResult.success) {
+    return NextResponse.json({ error: "Invalid search query" }, { status: 400 });
   }
 
-  const shows = await searchShows(query);
+  const { q } = parseResult.data;
+  const shows: ShowListItem[] = await searchShows(q);
 
-  return NextResponse.json({ shows });
+  return NextResponse.json(shows);
 }

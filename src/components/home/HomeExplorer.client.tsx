@@ -43,8 +43,8 @@ const fetchShowsPage = async (page: number, signal?: AbortSignal): Promise<ShowL
     throw new Error(`Failed to load shows page ${page}`);
   }
 
-  const data: { shows: ShowListItem[] } = await response.json();
-  return data.shows;
+  const shows: ShowListItem[] = await response.json();
+  return shows;
 };
 
 function HomeExplorerContent({ initialShows, initialPage }: HomeExplorerProps) {

@@ -1,15 +1,23 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { z } from "zod";
 import { getShowsPage } from "@/lib/tvmaze/queries";
+import type { ShowListItem } from "@/lib/tvmaze/types";
+
+const pageSchema = z.object({
+  page: z.coerce.number().int().min(0).default(0),
+});
 
 export async function GET(request: NextRequest) {
-  const pageParam = request.nextUrl.searchParams.get("page") ?? "0";
-  const page = Number(pageParam);
+  const parseResult = pageSchema.safeParse({
+    page: request.nextUrl.searchParams.get("page") ?? undefined,
+  });
 
-  if (!Number.isFinite(page) || page < 0) {
-    return NextResponse.json({ error: "Invalid page number" }, { status: 400 });
+  if (!parseResult.success) {
+    return NextResponse.json({ error: "Invalid page parameter" }, { status: 400 });
   }
 
-  const shows = await getShowsPage(page);
+  const { page } = parseResult.data;
+  const shows: ShowListItem[] = await getShowsPage(page);
 
-  return NextResponse.json({ shows });
+  return NextResponse.json(shows);
 }

@@ -4,10 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { ShowListItem } from "@/lib/tvmaze/types";
 
-type ShowsResponse = {
-  shows: ShowListItem[];
-};
-
 type UseSearchResult = {
   debouncedQuery: string;
   isSearchEnabled: boolean;
@@ -32,7 +28,7 @@ export function useSearch(query: string): UseSearchResult {
     queryKey: ["search-shows", debouncedQuery],
     queryFn: async ({ signal }) => {
       const response = await fetch(
-        `/api/search?query=${encodeURIComponent(debouncedQuery)}`,
+        `/api/search?q=${encodeURIComponent(debouncedQuery)}`,
         { signal },
       );
 
@@ -40,8 +36,8 @@ export function useSearch(query: string): UseSearchResult {
         throw new Error(`Failed to search shows for "${debouncedQuery}"`);
       }
 
-      const payload: ShowsResponse = await response.json();
-      return payload.shows;
+      const shows: ShowListItem[] = await response.json();
+      return shows;
     },
     enabled: isSearchEnabled,
     staleTime: 5 * 60 * 1000,
