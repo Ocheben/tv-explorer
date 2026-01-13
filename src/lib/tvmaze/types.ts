@@ -122,6 +122,7 @@ export type ShowDetails = {
 export type Episode = {
   id: number;
   name: string;
+  showId?: number;
   season?: number;
   number?: number;
   image?: ImageRef;

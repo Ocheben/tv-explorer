@@ -23,6 +23,18 @@ const toImageRef = (image: TvMazeImageDto | null | undefined): ImageRef | undefi
   };
 };
 
+const extractShowIdFromLinks = (dto: TvMazeEpisodeDto): number | undefined => {
+  const href = dto._links?.show?.href;
+  if (!href) return undefined;
+
+  const match = href.match(/\/shows\/(\d+)/);
+  const id = match ? Number(match[1]) : Number.NaN;
+
+  if (!Number.isInteger(id) || id <= 0) return undefined;
+
+  return id;
+};
+
 export const mapShowDtoToShowListItem = (dto: TvMazeShowDto): ShowListItem => ({
   id: dto.id,
   name: dto.name,
@@ -43,6 +55,7 @@ export const mapShowDtoToShowDetails = (dto: TvMazeShowDto): ShowDetails => ({
 export const mapEpisodeDtoToEpisode = (dto: TvMazeEpisodeDto): Episode => ({
   id: dto.id,
   name: dto.name,
+  showId: extractShowIdFromLinks(dto),
   season: dto.season ?? undefined,
   number: dto.number ?? undefined,
   image: toImageRef(dto.image),
