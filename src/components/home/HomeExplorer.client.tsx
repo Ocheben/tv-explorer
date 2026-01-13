@@ -1,5 +1,6 @@
 "use client";
 
+import "@/lib/atlaskit/featureFlags.client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ShowListItem } from "@/lib/tvmaze/types";

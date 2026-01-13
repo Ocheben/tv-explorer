@@ -12,6 +12,10 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "@atlaskit/button": "^23.9.3",
+    "@atlaskit/css-reset": "^7.3.10",
+    "@atlaskit/select": "^21.6.4",
+    "@atlaskit/textfield": "^8.2.1",
     "@tanstack/react-query": "^5.64.1",
     "next": "16.1.1",
     "react": "19.2.3",

@@ -1,5 +1,10 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## UI stack
+
+- Tailwind for layout and spacing
+- Atlaskit for interactive controls rendered in client islands
+
 ## Getting Started
 
 First, run the development server:
