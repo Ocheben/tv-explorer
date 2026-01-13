@@ -1,6 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { FavoriteButton } from '@/components/episode/FavoriteButton.client';
+import { getFavoritesAction } from '@/lib/favorites/actions';
 import { getEpisodeById } from '@/lib/tvmaze/queries';
 import type { Episode } from '@/lib/tvmaze/types';
 
@@ -28,6 +30,7 @@ export default async function EpisodePage({ params }: EpisodePageProps) {
   }
 
   let episode: Episode;
+  const favorites = await getFavoritesAction();
 
   try {
     episode = await getEpisodeById(episodeId);
@@ -75,7 +78,10 @@ export default async function EpisodePage({ params }: EpisodePageProps) {
             {code ? (
               <p className="text-xs font-semibold uppercase tracking-wide text-teal-400">{code}</p>
             ) : null}
-            <h1 className="text-3xl font-semibold text-zinc-100 md:text-4xl">{episode.name}</h1>
+            <div className="flex flex-wrap items-center gap-4">
+              <h1 className="text-3xl font-semibold text-zinc-100 md:text-4xl">{episode.name}</h1>
+              <FavoriteButton episodeId={episode.id} initialFavorites={favorites} />
+            </div>
           </div>
 
           {summary ? (
