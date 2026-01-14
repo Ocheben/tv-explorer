@@ -13,7 +13,7 @@ export function ShowCard({ show }: ShowCardProps) {
   return (
     <Link
       href={`/shows/${show.id}`}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 transition hover:border-teal-500/60 hover:shadow-lg hover:shadow-teal-500/10"
+      className="focus-ring group flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 transition hover:border-teal-500/60 hover:shadow-lg hover:shadow-teal-500/10"
     >
       <div className="relative aspect-[2/3] w-full overflow-hidden bg-gradient-to-br from-zinc-900 to-zinc-950">
         {imageSrc ? (

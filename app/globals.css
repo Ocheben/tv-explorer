@@ -10,6 +10,9 @@
   --foreground: #171717;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --focus-ring: #14b8a6;
+  --focus-ring-offset: 3px;
+  --focus-ring-shadow: 0 0 0 4px rgba(20, 184, 166, 0.35);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -23,6 +26,27 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.focus-ring {
+  outline: none;
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--focus-ring-shadow);
+}
+
+.focus-ring-within {
+  border-radius: 0.75rem;
+  outline: none;
+}
+
+.focus-ring-within:focus-within {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--focus-ring-shadow);
 }
 
 .visually-hidden {

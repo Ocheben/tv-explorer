@@ -18,7 +18,7 @@ export function EpisodeList({ episodes }: EpisodeListProps) {
           <li key={episode.id}>
             <Link
               href={`/episodes/${episode.id}`}
-              className="flex items-start justify-between gap-4 p-4 transition hover:bg-zinc-900/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-500"
+              className="focus-ring flex items-start justify-between gap-4 p-4 transition hover:bg-zinc-900/60"
             >
               <div className="space-y-1">
                 {code ? <p className="text-sm font-semibold text-teal-300">{code}</p> : null}

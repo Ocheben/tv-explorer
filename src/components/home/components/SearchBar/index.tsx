@@ -12,8 +12,11 @@ type SearchBarProps = {
 };
 
 export function SearchBar({ query, onQueryChange, onClear, inputRef }: SearchBarProps) {
+  const inputId = "search-shows-input";
+  const helperId = "search-shows-helper";
+
   return (
-    <label className="flex flex-col gap-2 text-sm font-medium text-zinc-200">
+    <label htmlFor={inputId} className="flex flex-col gap-2 text-sm font-medium text-zinc-200">
       <span className="flex items-center gap-2">
         Search shows
         <span className="rounded bg-zinc-800 px-2 py-0.5 text-xs text-zinc-400">/</span>
@@ -21,11 +24,13 @@ export function SearchBar({ query, onQueryChange, onClear, inputRef }: SearchBar
       <div className="relative">
         <Textfield
           ref={inputRef}
+          id={inputId}
           type="search"
           value={query}
           onChange={(event) => onQueryChange(event.currentTarget.value)}
           placeholder="Type at least 2 characters..."
           aria-label="Search shows by title"
+          aria-describedby={helperId}
           className="w-full rounded-lg bg-zinc-900 text-base text-zinc-100 placeholder:text-zinc-500"
         />
         {query.length > 0 ? (
@@ -41,6 +46,9 @@ export function SearchBar({ query, onQueryChange, onClear, inputRef }: SearchBar
           </div>
         ) : null}
       </div>
+      <span id={helperId} className="text-xs font-normal text-zinc-400">
+        Press / or Cmd/Ctrl+K to focus search. Esc clears search and genre filters.
+      </span>
     </label>
   );
 }

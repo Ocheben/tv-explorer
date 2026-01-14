@@ -5,7 +5,7 @@ import { HomeExplorer } from "./HomeExplorer.client";
 import type { ShowListItem } from "@/lib/tvmaze/types";
 
 const mockUseSearch = vi.fn();
-vi.mock("./useSearch", () => ({
+vi.mock("./hooks/useSearch", () => ({
   useSearch: (...args: [string]) => mockUseSearch(...args),
 }));
 

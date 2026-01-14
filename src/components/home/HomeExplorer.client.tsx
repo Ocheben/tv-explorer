@@ -1,12 +1,13 @@
 "use client";
 
 import "@/lib/atlaskit/featureFlags.client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ShowListItem } from "@/lib/tvmaze/types";
 import { ShowGrid } from "@/components/show/ShowGrid";
 import { VisuallyHidden } from "@/components/ui/VisuallyHidden";
-import { useSearch } from "./useSearch";
+import { useSearch } from "./hooks/useSearch";
+import { useSearchShortcuts } from "./hooks/useSearchShortcuts";
 import { SearchBar } from "./components/SearchBar";
 import { GenreSelect } from "./components/GenreSelect";
 import { StatusBar } from "./components/StatusBar";
@@ -54,10 +55,23 @@ function HomeExplorerContent({ initialShows, initialPage }: HomeExplorerProps) {
   const [page, setPage] = useState<number>(initialPage);
   const [allShows, setAllShows] = useState<ShowListItem[]>(initialShows);
   const [isPaginating, setIsPaginating] = useState<boolean>(false);
+  const [liveMessage, setLiveMessage] = useState<string>("Browsing all shows.");
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const genreInputId = "genre-select-input";
 
   const { isSearchEnabled, isSearching, results: searchResults } = useSearch(query);
+
+  const focusSearchInput = useCallback(() => {
+    searchInputRef.current?.focus();
+    setLiveMessage("Search focused. Type to search shows.");
+  }, []);
+
+  const clearSearchAndFilters = useCallback(() => {
+    setQuery("");
+    setSelectedGenre(null);
+    setLiveMessage("Search and genre filters cleared.");
+  }, []);
 
   useEffect(() => {
     setMode(isSearchEnabled ? "search" : "all");
@@ -73,29 +87,18 @@ function HomeExplorerContent({ initialShows, initialPage }: HomeExplorerProps) {
     }
   }, [genreSource, selectedGenre]);
 
+  useSearchShortcuts({
+    query,
+    selectedGenre,
+    genreInputId,
+    focusSearchInput,
+    clearSearchAndFilters,
+    setLiveMessage,
+  });
+
   useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey) {
-        if (
-          document.activeElement instanceof HTMLInputElement ||
-          document.activeElement instanceof HTMLTextAreaElement
-        ) {
-          return;
-        }
-        event.preventDefault();
-        searchInputRef.current?.focus();
-      }
-
-      if (event.key === "Escape") {
-        if (query.length === 0) return;
-        setQuery("");
-        setSelectedGenre(null);
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [query]);
+    setLiveMessage(mode === "search" ? "Search mode active." : "Browsing all shows.");
+  }, [mode]);
 
   const availableGenres = useMemo(() => {
     const genres = new Set<string>();
@@ -134,8 +137,7 @@ function HomeExplorerContent({ initialShows, initialPage }: HomeExplorerProps) {
   };
 
   const handleClearSearch = () => {
-    setQuery("");
-    setSelectedGenre(null);
+    clearSearchAndFilters();
   };
 
   const isBusy = mode === "search" ? isSearching : isPaginating;
@@ -157,6 +159,7 @@ function HomeExplorerContent({ initialShows, initialPage }: HomeExplorerProps) {
             genres={availableGenres}
             selectedGenre={selectedGenre}
             onChange={handleGenreChange}
+            inputId={genreInputId}
           />
         </div>
       </div>
@@ -168,13 +171,15 @@ function HomeExplorerContent({ initialShows, initialPage }: HomeExplorerProps) {
         isBusy={isBusy}
       />
 
+      <VisuallyHidden aria-live="polite" role="status">
+        {liveMessage}
+      </VisuallyHidden>
+
       {displayedShows.length === 0 ? <EmptyState /> : <ShowGrid shows={displayedShows} />}
 
       {mode === "all" ? (
         <LoadMoreButton onClick={handleLoadMore} disabled={isBusy} busy={isBusy} />
-      ) : (
-        <VisuallyHidden aria-live="polite">Search mode active</VisuallyHidden>
-      )}
+      ) : null}
     </section>
   );
 }
