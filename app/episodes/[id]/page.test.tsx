@@ -27,21 +27,28 @@ vi.mock("@/components/episode/FavoriteButton.client", () => ({
 
 describe("app/episodes/[id]/page", () => {
   it("renders episode page with favorites", async () => {
-    getFavoritesAction.mockResolvedValue([{ id: 1 }]);
+    getFavoritesAction.mockResolvedValue([1]);
     getEpisodeById.mockResolvedValue({
       id: 1,
       name: "Episode A",
       summaryText: "Summary",
       image: null,
       showId: 5,
+      season: 1,
+      number: 2,
+      airdate: "2011-09-29",
+      runtime: 60,
     });
 
     const ui = await EpisodePage({ params: Promise.resolve({ id: "1" }) });
     render(ui);
 
     expect(getFavoritesAction).toHaveBeenCalled();
-    expect(screen.getByText("Episode A")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Episode A" })).toBeInTheDocument();
     expect(screen.getByText("Summary")).toBeInTheDocument();
+    expect(screen.getByText(/Season 1 • Episode 2/)).toBeInTheDocument();
+    expect(screen.getByText(/Thursday, September 29, 2011/)).toBeInTheDocument();
+    expect(screen.getByText(/60 minutes/)).toBeInTheDocument();
   });
 
   it("calls notFound on invalid episode id", async () => {

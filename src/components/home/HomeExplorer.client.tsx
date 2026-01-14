@@ -1,18 +1,18 @@
 "use client";
-
-import "@/lib/atlaskit/featureFlags.client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import type { ShowListItem } from "@/lib/tvmaze/types";
 import { ShowGrid } from "@/components/show/ShowGrid";
 import { VisuallyHidden } from "@/components/ui/VisuallyHidden";
 import { useSearch } from "./hooks/useSearch";
 import { useSearchShortcuts } from "./hooks/useSearchShortcuts";
+import { useShowsPage, fetchShowsPage } from "./hooks/useShowsPage";
 import { SearchBar } from "./components/SearchBar";
 import { GenreSelect } from "./components/GenreSelect";
 import { StatusBar } from "./components/StatusBar";
 import { EmptyState } from "./components/EmptyState";
 import { LoadMoreButton } from "./components/LoadMoreButton";
+import { ExplorerHeader } from "./components/ExplorerHeader";
 import type { Mode } from "./types";
 
 type HomeExplorerProps = {
@@ -37,30 +37,23 @@ const dedupeById = (items: ShowListItem[]): ShowListItem[] => {
 const filterByGenre = (items: ShowListItem[], genre: string | null): ShowListItem[] =>
   genre ? items.filter((item) => item.genres.includes(genre)) : items;
 
-const fetchShowsPage = async (page: number, signal?: AbortSignal): Promise<ShowListItem[]> => {
-  const response = await fetch(`/api/shows?page=${page}`, { signal });
-
-  if (!response.ok) {
-    throw new Error(`Failed to load shows page ${page}`);
-  }
-
-  const shows: ShowListItem[] = await response.json();
-  return shows;
-};
-
 function HomeExplorerContent({ initialShows, initialPage }: HomeExplorerProps) {
   const [query, setQuery] = useState<string>("");
   const [selectedGenre, setSelectedGenre] = useState<string | null>(null);
-  const [mode, setMode] = useState<Mode>("all");
   const [page, setPage] = useState<number>(initialPage);
-  const [allShows, setAllShows] = useState<ShowListItem[]>(initialShows);
-  const [isPaginating, setIsPaginating] = useState<boolean>(false);
   const [liveMessage, setLiveMessage] = useState<string>("Browsing all shows.");
 
-  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const genreInputId = "genre-select-input";
+  const queryClient = useQueryClient();
 
   const { isSearchEnabled, isSearching, results: searchResults } = useSearch(query);
+  const { isFetching: isFetchingPage, isError: isPageError, refetch } = useShowsPage({
+    page,
+    initialData: page === 0 ? initialShows : undefined,
+  });
+
+  const mode: Mode = isSearchEnabled ? "search" : "all";
 
   const focusSearchInput = useCallback(() => {
     searchInputRef.current?.focus();
@@ -73,32 +66,34 @@ function HomeExplorerContent({ initialShows, initialPage }: HomeExplorerProps) {
     setLiveMessage("Search and genre filters cleared.");
   }, []);
 
-  useEffect(() => {
-    setMode(isSearchEnabled ? "search" : "all");
-  }, [isSearchEnabled]);
+  const loadedPages = useMemo(() => {
+    const pages: ShowListItem[][] = [];
+    for (let i = 0; i <= page; i += 1) {
+      const data = queryClient.getQueryData<ShowListItem[]>(["shows-page", i]);
+      if (data) {
+        pages.push(data);
+      }
+    }
+    return pages;
+  }, [page, queryClient]);
+
+  const allShows = useMemo(() => dedupeById(loadedPages.flat()), [loadedPages]);
 
   const genreSource = mode === "search" ? searchResults : allShows;
-
-  useEffect(() => {
-    if (!selectedGenre) return;
+  const safeSelectedGenre = useMemo(() => {
+    if (!selectedGenre) return null;
     const genreExists = genreSource.some((show) => show.genres.includes(selectedGenre));
-    if (!genreExists) {
-      setSelectedGenre(null);
-    }
+    return genreExists ? selectedGenre : null;
   }, [genreSource, selectedGenre]);
 
   useSearchShortcuts({
     query,
-    selectedGenre,
+    selectedGenre: safeSelectedGenre,
     genreInputId,
     focusSearchInput,
     clearSearchAndFilters,
     setLiveMessage,
   });
-
-  useEffect(() => {
-    setLiveMessage(mode === "search" ? "Search mode active." : "Browsing all shows.");
-  }, [mode]);
 
   const availableGenres = useMemo(() => {
     const genres = new Set<string>();
@@ -109,30 +104,31 @@ function HomeExplorerContent({ initialShows, initialPage }: HomeExplorerProps) {
   }, [genreSource]);
 
   const displayedShows = useMemo(
-    () => filterByGenre(genreSource, selectedGenre),
-    [genreSource, selectedGenre],
+    () => filterByGenre(genreSource, safeSelectedGenre),
+    [genreSource, safeSelectedGenre],
   );
 
   const handleGenreChange = (value: string | null) => {
     setSelectedGenre(value);
   };
 
-  const handleLoadMore = async () => {
+  useEffect(() => {
+    if (isPageError) {
+      console.error(`Failed to load shows page ${page}`);
+    }
+  }, [isPageError, page]);
+
+  const handleLoadMore = () => {
     if (mode !== "all") return;
-
     const nextPage = page + 1;
-    setIsPaginating(true);
-
-    try {
-      const nextShows = await fetchShowsPage(nextPage);
-      const mergedAll = dedupeById([...allShows, ...nextShows]);
-
-      setPage(nextPage);
-      setAllShows(mergedAll);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsPaginating(false);
+    void queryClient
+      .prefetchQuery({
+        queryKey: ["shows-page", nextPage],
+        queryFn: ({ signal }) => fetchShowsPage(nextPage, signal),
+      })
+      .then(() => setPage(nextPage));
+    if (isPageError) {
+      void refetch();
     }
   };
 
@@ -140,11 +136,16 @@ function HomeExplorerContent({ initialShows, initialPage }: HomeExplorerProps) {
     clearSearchAndFilters();
   };
 
-  const isBusy = mode === "search" ? isSearching : isPaginating;
+  const isBusy = mode === "search" ? isSearching : isFetchingPage && page > 0;
 
   return (
-    <section className="space-y-6 rounded-2xl bg-zinc-950/60 p-6 shadow-lg ring-1 ring-zinc-800">
-      <div className="flex flex-col gap-4 md:flex-row md:items-end">
+    <section
+      id="explore"
+      className="space-y-6 rounded-3xl border border-slate-800 bg-slate-900/70 p-6 shadow-2xl backdrop-blur sm:space-y-8 sm:p-8"
+    >
+          <ExplorerHeader mode={mode} selectedGenre={safeSelectedGenre} />
+
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end">
         <div className="flex-1">
           <SearchBar
             query={query}
@@ -154,10 +155,10 @@ function HomeExplorerContent({ initialShows, initialPage }: HomeExplorerProps) {
           />
         </div>
 
-        <div className="w-full md:w-56">
+        <div className="w-full lg:w-64">
           <GenreSelect
             genres={availableGenres}
-            selectedGenre={selectedGenre}
+            selectedGenre={safeSelectedGenre}
             onChange={handleGenreChange}
             inputId={genreInputId}
           />
@@ -167,7 +168,7 @@ function HomeExplorerContent({ initialShows, initialPage }: HomeExplorerProps) {
       <StatusBar
         count={displayedShows.length}
         mode={mode}
-        selectedGenre={selectedGenre}
+        selectedGenre={safeSelectedGenre}
         isBusy={isBusy}
       />
 

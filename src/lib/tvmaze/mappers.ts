@@ -50,6 +50,11 @@ export const mapShowDtoToShowDetails = (dto: TvMazeShowDto): ShowDetails => ({
   genres: dto.genres ?? [],
   image: toImageRef(dto.image),
   summaryText: sanitizeHtml(dto.summary),
+  rating: dto.rating.average ?? undefined,
+  premiered: dto.premiered ?? undefined,
+  ended: dto.ended ?? null,
+  status: dto.status ?? undefined,
+  averageRuntime: dto.averageRuntime ?? dto.runtime ?? null,
 });
 
 export const mapEpisodeDtoToEpisode = (dto: TvMazeEpisodeDto): Episode => ({
@@ -60,4 +65,7 @@ export const mapEpisodeDtoToEpisode = (dto: TvMazeEpisodeDto): Episode => ({
   number: dto.number ?? undefined,
   image: toImageRef(dto.image),
   summaryText: sanitizeHtml(dto.summary),
+  airdate: dto.airdate ?? undefined,
+  runtime: dto.runtime ?? null,
+  rating: dto.rating.average ?? undefined,
 });

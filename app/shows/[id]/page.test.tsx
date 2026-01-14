@@ -18,29 +18,16 @@ vi.mock("@/lib/tvmaze/queries", () => ({
   getShowEpisodes,
 }));
 
-vi.mock("@/components/show/ShowHeader", () => ({
-  ShowHeader: ({ show }: { show: { name: string } }) => <div>Show: {show.name}</div>,
-}));
-
-vi.mock("@/components/show/EpisodeList", () => ({
-  EpisodeList: ({ episodes }: { episodes: Array<{ name: string }> }) => (
-    <ul>
-      {episodes.map((ep) => (
-        <li key={ep.name}>{ep.name}</li>
-      ))}
-    </ul>
-  ),
-}));
-
 describe("app/shows/[id]/page", () => {
   it("renders show page when id is valid", async () => {
-    getShowById.mockResolvedValue({ id: 1, name: "Show A", genres: [] });
-    getShowEpisodes.mockResolvedValue([{ id: 1, name: "Pilot" }]);
+    getShowById.mockResolvedValue({ id: 1, name: "Show A", genres: [], summaryText: "Summary" });
+    getShowEpisodes.mockResolvedValue([{ id: 1, name: "Pilot", season: 1, number: 1 }]);
 
     const ui = await ShowPage({ params: Promise.resolve({ id: "1" }) });
     render(ui);
 
-    expect(screen.getByText("Show: Show A")).toBeInTheDocument();
+    expect(screen.getByText("Show A")).toBeInTheDocument();
+    expect(screen.getByText("Summary")).toBeInTheDocument();
     expect(screen.getByText("Pilot")).toBeInTheDocument();
   });
 

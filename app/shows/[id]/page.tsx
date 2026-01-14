@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { EpisodeList } from "@/components/show/EpisodeList";
-import { ShowHeader } from "@/components/show/ShowHeader";
+import { ShowAbout } from "@/components/show/ShowAbout";
+import { ShowEpisodesSection } from "@/components/show/ShowEpisodesSection.client";
+import { ShowHero } from "@/components/show/ShowHero";
 import { getShowById, getShowEpisodes } from "@/lib/tvmaze/queries";
 import type { Episode, ShowDetails } from "@/lib/tvmaze/types";
 
@@ -25,22 +27,28 @@ export default async function ShowPage({ params }: ShowPageProps) {
     notFound();
   }
 
+  const sortedEpisodes = [...episodes].sort((a, b) => {
+    const seasonDiff = (a.season ?? 0) - (b.season ?? 0);
+    if (seasonDiff !== 0) return seasonDiff;
+    return (a.number ?? 0) - (b.number ?? 0);
+  });
+
   return (
     <div className="space-y-10">
-      <ShowHeader show={show} />
+      <div>
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 text-sm font-semibold text-slate-200 shadow-[0_8px_18px_-12px_rgba(0,0,0,0.6)] transition hover:border-indigo-400/60 hover:text-white"
+        >
+          ← Back to Home
+        </Link>
+      </div>
 
-      <section className="space-y-4">
-        <h2 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50 md:text-2xl">
-          Episodes
-        </h2>
-        {episodes.length === 0 ? (
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            No episodes available for this show.
-          </p>
-        ) : (
-          <EpisodeList episodes={episodes} />
-        )}
-      </section>
+      <ShowHero show={show} />
+
+      <ShowAbout summary={show.summaryText} />
+
+      <ShowEpisodesSection episodes={sortedEpisodes} />
     </div>
   );
 }

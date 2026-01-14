@@ -117,6 +117,11 @@ export type ShowDetails = {
   genres: string[];
   image?: ImageRef;
   summaryText?: string;
+  rating?: number;
+  premiered?: string;
+  ended?: string | null;
+  status?: string;
+  averageRuntime?: number | null;
 };
 
 export type Episode = {
@@ -127,4 +132,7 @@ export type Episode = {
   number?: number;
   image?: ImageRef;
   summaryText?: string;
+  airdate?: string;
+  runtime?: number | null;
+  rating?: number;
 };

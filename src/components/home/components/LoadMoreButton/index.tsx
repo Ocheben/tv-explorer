@@ -12,7 +12,7 @@ export function LoadMoreButton({ onClick, disabled, busy }: LoadMoreButtonProps)
         onClick={onClick}
         disabled={disabled}
         aria-busy={busy}
-        className="focus-ring inline-flex items-center gap-2 rounded-lg bg-teal-500 px-5 py-3 text-sm font-semibold text-black shadow transition hover:bg-teal-400 disabled:cursor-not-allowed disabled:opacity-60"
+        className="focus-ring inline-flex items-center gap-2 rounded-xl border border-teal-400/40 bg-gradient-to-r from-teal-500 to-cyan-500 px-6 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-teal-500/30 transition hover:from-teal-400 hover:to-cyan-400 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {busy ? "Loading…" : "Load more"}
       </button>

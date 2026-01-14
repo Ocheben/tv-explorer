@@ -1,24 +1,25 @@
-import Image from 'next/image';
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import { FavoriteButton } from '@/components/episode/FavoriteButton.client';
-import { getFavoritesAction } from '@/lib/favorites/actions';
-import { getEpisodeById } from '@/lib/tvmaze/queries';
-import type { Episode } from '@/lib/tvmaze/types';
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import { FavoriteButton } from "@/components/episode/FavoriteButton.client";
+import { EpisodeBreadcrumbs } from "@/components/episode/EpisodeBreadcrumbs";
+import { EpisodeHeroMedia } from "@/components/episode/EpisodeHeroMedia";
+import { EpisodeMetaCards } from "@/components/episode/EpisodeMetaCards";
+import { EpisodeSummaryCard } from "@/components/episode/EpisodeSummaryCard";
+import { Container } from "@/components/ui/Container";
+import {
+  formatEpisodeCode,
+  formatLongAirdate,
+  formatRuntimeMinutes,
+  formatSeasonEpisodeLabel,
+} from "@/components/show/utils";
+import { getFavoritesAction } from "@/lib/favorites/actions";
+import { getEpisodeById } from "@/lib/tvmaze/queries";
+import type { Episode } from "@/lib/tvmaze/types";
 
 type EpisodePageProps = {
   params: Promise<{ id: string }>;
-};
-
-const formatEpisodeCode = (episode: Episode): string | null => {
-  const season = typeof episode.season === 'number' ? episode.season : null;
-  const number = typeof episode.number === 'number' ? episode.number : null;
-
-  if (season && number) {
-    return `S${String(season).padStart(2, '0')}E${String(number).padStart(2, '0')}`;
-  }
-  if (season) return `Season ${season}`;
-  return null;
 };
 
 export default async function EpisodePage({ params }: EpisodePageProps) {
@@ -38,61 +39,72 @@ export default async function EpisodePage({ params }: EpisodePageProps) {
     notFound();
   }
 
-  const code = formatEpisodeCode(episode);
+  const code = formatEpisodeCode(episode.season, episode.number);
+  const seasonEpisodeLabel = formatSeasonEpisodeLabel(episode.season, episode.number);
   const imageSrc = episode.image?.original ?? episode.image?.medium ?? null;
-  const altText = episode.name ? `${episode.name} still` : 'Episode image';
+  const altText = episode.name ? `${episode.name} still` : "Episode image";
   const summary = episode.summaryText;
-  const backHref = episode.showId ? `/shows/${episode.showId}` : '/';
-  const backLabel = episode.showId ? 'Back to show' : 'Back home';
+  const backHref = episode.showId ? `/shows/${episode.showId}` : "/";
+  const backLabel = episode.showId ? "Back to show" : "Back home";
+  const airdate = formatLongAirdate(episode.airdate) ?? "Date TBC";
+  const runtime = formatRuntimeMinutes(episode.runtime) ?? "Runtime TBC";
+
+  const breadcrumbs = [
+    { label: "Home", href: "/" },
+    episode.showId ? { label: "Show", href: backHref } : null,
+    { label: code ? `${code}: ${episode.name}` : episode.name },
+  ].filter(Boolean) as Array<{ label: string; href?: string }>;
 
   return (
-    <div className="space-y-8">
-      <Link
-        href={backHref}
-        className="inline-flex items-center gap-2 text-sm font-semibold text-teal-400 transition hover:text-teal-300"
-      >
-        <span aria-hidden="true">←</span>
-        {backLabel}
-      </Link>
+    <div className="relative isolate min-h-screen overflow-hidden pb-16 pt-10">
+      <Container className="relative space-y-6">
+        <EpisodeBreadcrumbs backHref={backHref} backLabel={backLabel} breadcrumbs={breadcrumbs} />
 
-      <article className="grid gap-6 rounded-2xl border border-zinc-800 bg-zinc-950/60 p-6 shadow-lg ring-1 ring-zinc-900 md:grid-cols-[320px,1fr]">
-        <div className="relative aspect-video overflow-hidden rounded-xl bg-gradient-to-br from-zinc-900 to-zinc-950 md:aspect-[3/4]">
-          {imageSrc ? (
-            <Image
-              src={imageSrc}
-              alt={altText}
-              fill
-              sizes="(max-width: 768px) 100vw, 320px"
-              className="object-cover"
-              priority
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center text-5xl font-bold uppercase text-zinc-600">
-              {episode.name.charAt(0)}
-            </div>
-          )}
-        </div>
+        <section className="rounded-[28px] border border-slate-800/70 bg-gradient-to-b from-[#11182f]/95 via-[#0d1326]/92 to-[#0a0f1e]/94 p-6 shadow-[0_24px_80px_rgba(0,0,0,0.55)] ring-1 ring-slate-900/60 sm:p-8">
+          <header className="flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-3">
+              {seasonEpisodeLabel ? (
+                <span className="inline-flex items-center gap-2 rounded-full border border-indigo-500/35 bg-indigo-500/10 px-4 py-1.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-indigo-100 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.7)]">
+                  <span className="inline-flex size-5 items-center justify-center rounded-full bg-indigo-500/20">
+                    <Image src="/assets/8a57b12683053a1057e90b734b439f2cb6de6302.svg" alt="" width={12} height={12} />
+                  </span>
+                  {seasonEpisodeLabel}
+                </span>
+              ) : null}
 
-        <div className="space-y-4">
-          <div className="space-y-1">
-            {code ? (
-              <p className="text-xs font-semibold uppercase tracking-wide text-teal-400">{code}</p>
-            ) : null}
-            <div className="flex flex-wrap items-center gap-4">
-              <h1 className="text-3xl font-semibold text-zinc-100 md:text-4xl">{episode.name}</h1>
-              <FavoriteButton episodeId={episode.id} initialFavorites={favorites} />
+              <div className="flex flex-wrap items-center gap-4">
+                <h1 className="text-4xl font-extrabold text-slate-50 drop-shadow-sm md:text-5xl">{episode.name}</h1>
+                <FavoriteButton episodeId={episode.id} initialFavorites={favorites} />
+              </div>
             </div>
+          </header>
+
+          <EpisodeMetaCards airdate={airdate} runtime={runtime} />
+
+          <EpisodeHeroMedia
+            imageSrc={imageSrc}
+            altText={altText}
+            titleInitial={episode.name.charAt(0)}
+          />
+
+          <EpisodeSummaryCard summary={summary} />
+
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link
+              href={episode.showId ? `/shows/${episode.showId}#episodes` : "/"}
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-indigo-500/50 bg-gradient-to-r from-indigo-500 to-violet-500 px-4 py-2 text-sm font-semibold text-white shadow-[0_12px_30px_rgba(99,102,241,0.45)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+            >
+              View All Episodes
+            </Link>
+            <Link
+              href="/shows"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/60 px-4 py-2 text-sm font-semibold text-slate-200 shadow-[0_10px_28px_-14px_rgba(0,0,0,0.7)] transition hover:border-indigo-400/50 hover:text-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+            >
+              Browse Shows
+            </Link>
           </div>
-
-          {summary ? (
-            <p className="text-base leading-relaxed text-zinc-300">{summary}</p>
-          ) : (
-            <div className="rounded-lg border border-dashed border-zinc-800 bg-zinc-950/70 p-4">
-              <p className="text-sm text-zinc-400">No summary available for this episode.</p>
-            </div>
-          )}
-        </div>
-      </article>
+        </section>
+      </Container>
     </div>
   );
 }

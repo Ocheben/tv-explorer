@@ -29,7 +29,7 @@ export function FavoriteButton({ episodeId, initialFavorites }: FavoriteButtonPr
       isDisabled={isPending}
       isSelected={isFavorite}
       aria-pressed={isFavorite}
-      appearance={isFavorite ? "primary" : "default"}
+      spacing="compact"
     >
       {isFavorite ? "Favorited" : "Add to favorites"}
     </Button>

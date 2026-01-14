@@ -16,6 +16,6 @@ describe("app/page", () => {
     render(ui);
 
     expect(getShowsPage).toHaveBeenCalledWith(0);
-    expect(screen.getByText(/discover shows/i)).toBeInTheDocument();
+    expect(screen.getByText(/discover your next series/i)).toBeInTheDocument();
   });
 });
