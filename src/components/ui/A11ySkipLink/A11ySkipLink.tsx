@@ -1,5 +1,5 @@
 import type { AnchorHTMLAttributes } from "react";
-import styles from "./A11ySkipLink.module.scss";
+import styles from "./A11ySkipLink.module.css";
 
 type A11ySkipLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   href?: string;

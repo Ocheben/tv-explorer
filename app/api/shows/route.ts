@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getShowsPage } from "@/lib/tvmaze/queries";
 import type { ShowListItem } from "@/lib/tvmaze/types";
@@ -7,7 +7,9 @@ const pageSchema = z.object({
   page: z.coerce.number().int().min(0).default(0),
 });
 
-export async function GET(request: NextRequest) {
+type ShowsRequest = { nextUrl: URL };
+
+export async function GET(request: ShowsRequest) {
   const parseResult = pageSchema.safeParse({
     page: request.nextUrl.searchParams.get("page") ?? undefined,
   });

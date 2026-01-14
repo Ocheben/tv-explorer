@@ -1,4 +1,4 @@
-import type { Mode } from "../types";
+import type { Mode } from "../../types";
 
 type StatusBarProps = {
   count: number;

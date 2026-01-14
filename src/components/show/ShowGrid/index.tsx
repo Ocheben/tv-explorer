@@ -1,5 +1,5 @@
 import type { ShowListItem } from "@/lib/tvmaze/types";
-import { ShowCard } from "./ShowCard";
+import { ShowCard } from "../ShowCard";
 
 type ShowGridProps = {
   shows: ShowListItem[];

@@ -27,10 +27,9 @@ export function useSearch(query: string): UseSearchResult {
   const { data, isFetching } = useQuery({
     queryKey: ["search-shows", debouncedQuery],
     queryFn: async ({ signal }) => {
-      const response = await fetch(
-        `/api/search?q=${encodeURIComponent(debouncedQuery)}`,
-        { signal },
-      );
+      const response = await fetch(`/api/search?q=${encodeURIComponent(debouncedQuery)}`, {
+        signal,
+      });
 
       if (!response.ok) {
         throw new Error(`Failed to search shows for "${debouncedQuery}"`);

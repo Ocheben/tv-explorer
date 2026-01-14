@@ -26,7 +26,7 @@ export function ShowCard({ show }: ShowCardProps) {
             priority={false}
           />
         ) : (
-          <div className="flex h-full items-center justify-center bg-gradient-to-br from-zinc-900 to-zinc-800 text-4xl font-bold uppercase text-zinc-600">
+          <div className="flex h/full items-center justify-center bg-gradient-to-br from-zinc-900 to-zinc-800 text-4xl font-bold uppercase text-zinc-600">
             {show.name.charAt(0)}
           </div>
         )}

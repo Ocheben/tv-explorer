@@ -9,14 +9,15 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      "@": resolve(__dirname, "./"),
+      "@": resolve(__dirname, "./src"),
     },
   },
   test: {
     globals: true,
     environment: "jsdom",
     setupFiles: "./tests/setup.ts",
-    include: ["tests/**/*.{test,spec}.{ts,tsx}"],
+    include: ["**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}"],
+    exclude: ["**/node_modules/**", "**/dist/**", "**/.next/**"],
     css: true,
     coverage: {
       provider: "v8",

@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 import { z } from "zod";
 import { searchShows } from "@/lib/tvmaze/queries";
 import type { ShowListItem } from "@/lib/tvmaze/types";
@@ -10,7 +10,9 @@ const querySchema = z.object({
     .min(2, { message: "Query must be at least 2 characters long" }),
 });
 
-export async function GET(request: NextRequest) {
+type SearchRequest = { nextUrl: URL };
+
+export async function GET(request: SearchRequest) {
   const parseResult = querySchema.safeParse({
     q: request.nextUrl.searchParams.get("q") ?? "",
   });
