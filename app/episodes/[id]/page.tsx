@@ -31,7 +31,13 @@ export default async function EpisodePage({ params }: EpisodePageProps) {
   }
 
   let episode: Episode;
-  const favorites = await getFavoritesAction();
+  let favorites: number[] = [];
+
+  try {
+    favorites = await getFavoritesAction();
+  } catch {
+    favorites = [];
+  }
 
   try {
     episode = await getEpisodeById(episodeId);
