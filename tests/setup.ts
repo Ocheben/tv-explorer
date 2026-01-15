@@ -172,7 +172,6 @@ if (!("ResizeObserver" in window)) {
 }
 
 if (!Element.prototype.scrollIntoView) {
-  // @ts-expect-error jsdom polyfill
   Element.prototype.scrollIntoView = vi.fn();
 }
 
